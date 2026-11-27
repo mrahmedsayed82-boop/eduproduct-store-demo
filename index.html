@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>متجر EduProduct - منتجات رقمية تعليمية فاخرة</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+  <style>
+    body { font-family: 'Tajawal', sans-serif; background: radial-gradient(ellipse at top, #1e1b4b 0%, #0f172a 50%, #020617 100%); color: #e2e8f0; }
+    .glass { background: rgba(255,255,255,0.08); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.1); }
+    .luxury-card { background: linear-gradient(145deg, rgba(30,27,75,0.9), rgba(15,23,42,0.95)); border: 1px solid rgba(139,92,246,0.3); transition: all 0.5s cubic-bezier(0.4,0,0.2,1); }
+    .luxury-card:hover { transform: translateY(-12px) scale(1.03); border-color: rgba(167,139,250,0.6); box-shadow: 0 25px 50px -12px rgba(139,92,246,0.4), 0 0 40px rgba(139,92,246,0.15); }
+    .shimmer { background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent); background-size: 200% 100%; animation: shimmer 3s infinite; }
+    @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+    .glow-text { text-shadow: 0 0 20px rgba(167,139,250,0.5); }
+    .float { animation: float 8s ease-in-out infinite; }
+    @keyframes float { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-15px) rotate(2deg); } }
+    .hero-animate { animation: heroIn 1.2s ease-out; }
+    @keyframes heroIn { from { opacity: 0; transform: translateY(-40px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .stagger { animation: fadeUp 0.7s ease-out both; }
+    .stagger:nth-child(odd) { animation-delay: 0.1s; }
+    .stagger:nth-child(even) { animation-delay: 0.25s; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: translateY(0); } }
+    .btn-luxury { background: linear-gradient(135deg, #7c3aed, #a855f7, #c084fc); background-size: 200% 200%; animation: gradientShift 4s ease infinite; }
+    @keyframes gradientShift { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+    .price-badge { background: linear-gradient(135deg, #10b981, #34d399); box-shadow: 0 0 15px rgba(16,185,129,0.4); }
+  </style>
+</head>
+<body>
+  <div x-data="storeApp()" x-init="init()" class="min-h-screen relative overflow-hidden">
+    <!-- Luxury background orbs -->
+    <div class="fixed top-10 right-10 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl float pointer-events-none"></div>
+    <div class="fixed bottom-10 left-10 w-80 h-80 bg-indigo-600/20 rounded-full blur-3xl float pointer-events-none" style="animation-delay: 3s;"></div>
+    <div class="fixed top-1/2 left-1/2 w-64 h-64 bg-pink-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <!-- Header -->
+    <header class="glass sticky top-0 z-50 border-b border-white/10">
+      <div class="container mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-2xl flex items-center justify-center text-white font-bold text-2xl shadow-lg">م</div>
+          <div>
+            <h1 class="text-2xl font-extrabold glow-text">متجر EduProduct</h1>
+            <p class="text-xs text-purple-300">منتجات رقمية فاخرة • جاهزة للتحميل الفوري</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button @click="currentView = 'store'" class="px-4 py-2 rounded-xl hover:bg-white/10 transition">المتجر</button>
+          <button @click="currentView = 'purchases'" class="px-4 py-2 rounded-xl hover:bg-white/10 transition relative">
+            مشترياتي
+            <span x-show="myPurchases.length" class="absolute -top-1 -left-1 bg-emerald-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center" x-text="myPurchases.length"></span>
+          </button>
+          <span class="text-xs glass px-3 py-1.5 rounded-lg text-emerald-300">نسخة عرض آمنة</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-10 max-w-7xl relative z-10">
+      <!-- Store -->
+      <div x-show="currentView === 'store'">
+        <div class="text-center mb-14 hero-animate">
+          <h2 class="text-5xl md:text-6xl font-extrabold glow-text mb-4">ابحث في عالم المنتجات الرقمية عن الفخامة</h2>
+        </div>
+
+        <div class="mb-12 flex flex-wrap gap-4 justify-center">
+          <input x-model="search" type="text" placeholder="ابحث..." class="glass rounded-2xl px-6 py-4 w-full max-w-lg outline-none focus:ring-2 focus:ring-purple-400 text-white placeholder-gray-400">
+          <select x-model="filterCategory" class="glass rounded-2xl px-5 py-4 outline-none text-white">
+            <option value="">كل الأقسام</option>
+            <template x-for="cat in categories" :key="cat">
+              <option :value="cat" x-text="cat" class="text-gray-900"></option>
+            </template>
+          </select>
+        </div>
+
+        <template x-for="cat in filteredCategories" :key="cat">
+          <div class="mb-16">
+            <h3 class="text-3xl font-bold text-purple-300 mb-8 flex items-center gap-3">
+              <span class="text-4xl">✨</span> <span x-text="cat"></span>
+            </h3>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
+              <template x-for="product in filteredProducts.filter(p => p.category === cat)" :key="product.id">
+                <div class="luxury-card rounded-3xl p-6 stagger shimmer">
+                  <div class="flex justify-between items-start mb-4">
+                    <span class="text-xs bg-purple-500/30 text-purple-200 px-3 py-1 rounded-full" x-text="product.type"></span>
+                    <span class="price-badge text-white text-sm font-bold px-4 py-1.5 rounded-full" x-text="product.price + ' د.إ'"></span>
+                  </div>
+                  <h4 class="font-bold text-xl mb-3 leading-tight" x-text="product.name"></h4>
+                  <p class="text-sm text-gray-300 mb-4 line-clamp-4" x-text="product.teaser"></p>
+                  <div class="bg-black/30 rounded-xl p-3 mb-5 text-xs text-purple-200 border-r-4 border-purple-400">
+                    <strong>معاينة حصرية:</strong> <span x-text="product.preview"></span>
+                  </div>
+                  <div class="flex justify-between items-center">
+                    <button @click="viewProduct(product)" class="text-purple-300 text-sm font-medium hover:underline">التفاصيل الكاملة</button>
+                    <button @click="startCheckout(product)" class="btn-luxury text-white px-6 py-2.5 rounded-xl text-sm font-medium" x-text="hasPurchased(product.id) ? 'تم الشراء ✓' : 'اشترِ الآن'"></button>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <!-- Detail -->
+      <div x-show="currentView === 'detail' && selectedProduct" class="max-w-4xl mx-auto">
+        <button @click="currentView = 'store'" class="mb-6 text-purple-300 hover:underline">← العودة للمتجر</button>
+        <div class="luxury-card rounded-3xl p-8">
+          <div class="flex flex-wrap justify-between items-start gap-6 mb-8">
+            <div>
+              <span class="text-sm bg-purple-500/30 text-purple-200 px-3 py-1 rounded-full" x-text="selectedProduct.type"></span>
+              <h2 class="text-4xl font-extrabold mt-4 glow-text" x-text="selectedProduct.name"></h2>
+              <p class="text-purple-300 mt-2" x-text="selectedProduct.category"></p>
+            </div>
+            <div class="text-center">
+              <div class="text-5xl font-bold text-emerald-400" x-text="selectedProduct.price + ' د.إ'"></div>
+              <button @click="startCheckout(selectedProduct)" class="mt-4 btn-luxury text-white px-10 py-4 rounded-2xl text-lg font-bold" x-text="hasPurchased(selectedProduct.id) ? 'تم الشراء - حمّل' : 'اشترِ الآن'"></button>
+            </div>
+          </div>
+          <p class="text-gray-300 mb-6 text-lg" x-text="selectedProduct.description"></p>
+          <div class="bg-black/40 rounded-2xl p-6 mb-6 border border-purple-500/30">
+            <h3 class="font-bold text-xl mb-3 text-purple-300">معاينة حصرية</h3>
+            <p class="text-sm leading-relaxed" x-text="selectedProduct.preview"></p>
+          </div>
+          <div x-show="hasPurchased(selectedProduct.id)" class="border-t border-white/10 pt-6">
+            <h3 class="text-2xl font-bold mb-4 text-emerald-400">الملفات الكاملة</h3>
+            <template x-for="file in selectedProduct.files" :key="file.name">
+              <div class="flex justify-between items-center glass rounded-xl p-4 mb-3">
+                <span x-text="file.name"></span>
+                <button @click="downloadFile(file)" class="bg-emerald-600 px-4 py-2 rounded-lg text-sm">تحميل</button>
+              </div>
+            </template>
+          </div>
+        </div>
+      </div>
+
+      <!-- Checkout -->
+      <div x-show="currentView === 'checkout' && checkoutProduct" class="max-w-2xl mx-auto">
+        <button @click="currentView = 'detail'" class="mb-6 text-purple-300">← العودة</button>
+        <div class="luxury-card rounded-3xl p-8">
+          <h2 class="text-3xl font-bold mb-2">إتمام الدفع</h2>
+          <p class="text-gray-400 mb-6" x-text="checkoutProduct.name"></p>
+          <div class="mb-6">
+            <label class="block mb-3 font-medium">اختر العملة</label>
+            <div class="flex gap-3">
+              <button @click="selectedCurrency = 'AED'" :class="selectedCurrency === 'AED' ? 'ring-2 ring-purple-400 bg-purple-900/50' : 'bg-white/5'" class="flex-1 py-3 rounded-xl">درهم إماراتي</button>
+              <button @click="selectedCurrency = 'SAR'" :class="selectedCurrency === 'SAR' ? 'ring-2 ring-purple-400 bg-purple-900/50' : 'bg-white/5'" class="flex-1 py-3 rounded-xl">ريال سعودي</button>
+              <button @click="selectedCurrency = 'USD'" :class="selectedCurrency === 'USD' ? 'ring-2 ring-purple-400 bg-purple-900/50' : 'bg-white/5'" class="flex-1 py-3 rounded-xl">دولار</button>
+            </div>
+            <div class="text-center text-3xl font-bold text-emerald-400 mt-4" x-text="getConvertedPrice() + ' ' + currencySymbol"></div>
+          </div>
+          <div class="bg-gradient-to-br from-blue-900 to-indigo-900 rounded-2xl p-6 mb-6 text-white">
+            <h3 class="text-xl font-bold mb-3">معاينة المتجر فقط</h3>
+            <p class="text-sm leading-7 text-blue-100">هذه الاستضافة لا تجمع بيانات بطاقات ولا تنفذ مدفوعات حقيقية. الضغط على الزر يسجل طلبًا تجريبيًا محليًا داخل متصفحك فقط.</p>
+          </div>
+          <button @click="completeDemoPurchase()" class="w-full btn-luxury text-white py-4 rounded-2xl text-xl font-bold">طلب المنتج تجريبيًا</button>
+          <p class="text-center text-xs text-gray-400 mt-3">لا ترسل أي بيانات مالية أو شخصية حساسة.</p>
+        </div>
+      </div>
+
+      <!-- Purchases -->
+      <div x-show="currentView === 'purchases'">
+        <h2 class="text-3xl font-bold mb-8">مشترياتي</h2>
+        <div x-show="myPurchases.length === 0" class="text-center py-20 glass rounded-3xl">لم تقم بأي شراء بعد</div>
+        <div class="grid md:grid-cols-2 gap-4">
+          <template x-for="p in myPurchases" :key="p.id">
+            <div class="luxury-card rounded-2xl p-5 flex justify-between items-center">
+              <div><h4 class="font-bold" x-text="p.name"></h4><p class="text-sm text-emerald-400" x-text="p.price + ' د.إ'"></p></div>
+              <button @click="viewProduct(p)" class="text-purple-300">تحميل</button>
+            </div>
+          </template>
+        </div>
+      </div>
+
+    </main>
+
+    <footer class="text-center py-10 text-gray-500 border-t border-white/10 mt-20">
+      <p class="font-medium text-purple-300">متجر EduProduct الفاخر • منتجات رقمية جاهزة بالدرهم الإماراتي</p>
+    </footer>
+  </div>
+
+  <script>
+    function storeApp() {
+      const rates = { AED: 1, SAR: 1.02, USD: 0.27 };
+      return {
+        products: [], currentView: 'store', selectedProduct: null, checkoutProduct: null,
+        search: '', filterCategory: '', purchases: [],
+        selectedCurrency: 'AED',
+        categories: ["البرمجة والتكنولوجيا", "اللغات والتعليم اللغوي", "التعليم الأكاديمي", "الصحة والعافية", "الأعمال والمهارات المهنية", "الفنون والتصميم", "التنمية الشخصية"],
+
+        init() {
+          const saved = localStorage.getItem('eduStore');
+          if (saved) {
+            const d = JSON.parse(saved);
+            this.products = d.products || [];
+            this.purchases = d.purchases || [];
+          } else this.seedProducts();
+        },
+
+        seedProducts() {
+          // Academic Education - 12 products
+          const academic = [
+            {name: "حزمة أوراق عمل الرياضيات الشاملة للصف الرابع (3 مستويات)", teaser: "حزمة شاملة من أوراق العمل المتمايزة بثلاثة مستويات صعوبة تغطي المهارات الأساسية في الرياضيات، مع مفاتيح إجابة مفصلة وخطط استخدام للمعلم لتسهيل التصحيح والتمايز داخل الفصل.", preview: "المستوى السهل: جمع حتى 1000 مع رسوم توضيحية...", price: 26, type: "حزمة أوراق عمل"},
+            {name: "خطط دروس العلوم التفاعلية للمرحلة الابتدائية (قابلة للتعديل)", teaser: "مجموعة خطط دروس كاملة بنموذج 5E (Engage, Explore, Explain, Elaborate, Evaluate) لتجارب علمية ممتعة وقابلة للتعديل حسب احتياجات الصف والمرحلة العمرية.", preview: "درس المغناطيس: Engage بالسؤال، Explore بالتجربة...", price: 35, type: "خطط دروس"},
+            {name: "حزمة اللغة العربية: قواعد وتمارين للصف الخامس", teaser: "أوراق عمل مع مفاتيح وخطط يومية", preview: "درس المبتدأ والخبر مع أمثلة تطبيقية...", price: 30, type: "حزمة مواد"},
+            {name: "خطط دروس اللغة الإنجليزية القابلة للتعديل (Unit Plans)", teaser: "خطط أسبوعية مع أنشطة استماع وتحدث", preview: "Unit 1: Daily Routines - Warm-up, Presentation, Practice...", price: 32, type: "خطط دروس"},
+            {name: "حزمة الدراسات الاجتماعية: خرائط وأنشطة تفاعلية", teaser: "أوراق عمل وخرائط جاهزة للطباعة", preview: "درس دول الخليج مع خريطة فارغة للتلوين...", price: 24, type: "حزمة أوراق عمل"},
+            {name: "قوالب خطط دروس يومية قابلة للتعديل (Word + PDF)", teaser: "قوالب احترافية لجميع المواد", preview: "قالب يتضمن: الهدف، التمهيد، الشرح، التطبيق، التقويم...", price: 19, type: "قوالب"},
+            {name: "حزمة الرياضيات للصف السادس: الجبر والهندسة", teaser: "أوراق عمل متدرجة الصعوبة", preview: "مسائل معادلات بسيطة مع رسوم هندسية...", price: 28, type: "حزمة أوراق عمل"},
+            {name: "خطط طوارئ جاهزة للمعلم البديل (7 أيام كاملة)", teaser: "خطط مستقلة لا تحتاج تحضير", preview: "اليوم 1: مراجعة شاملة مع أوراق عمل مرفقة...", price: 38, type: "خطط طوارئ"},
+            {name: "حزمة العلوم: تجارب بسيطة للصف الثالث", teaser: "تجارب منزلية مع أوراق تسجيل", preview: "تجربة نمو النبات مع جدول متابعة يومي...", price: 26, type: "حزمة تجارب"},
+            {name: "قوالب تقييم وتقارير طلاب قابلة للتعديل", teaser: "نماذج تقييم مستمر ونهائي", preview: "نموذج تقييم مهارة القراءة مع معايير واضحة...", price: 21, type: "قوالب تقييم"},
+            {name: "حزمة اللغة العربية للصف الثالث: قراءة وكتابة", teaser: "نصوص قصيرة مع أسئلة فهم", preview: "نص قصير عن الصداقة مع 5 أسئلة فهم...", price: 23, type: "حزمة مواد"},
+            {name: "خطط دروس التربية الإسلامية التفاعلية", teaser: "خطط مع أنشطة قيمية", preview: "درس الصدق مع قصة وتمثيل...", price: 22, type: "خطط دروس"}
+          ];
+
+          // Health & Wellness - 10 diet systems
+          const health = [
+            {name: "نظام الكيتو الذهبي: خطة 30 يومًا لحرق الدهون", teaser: "خطة كيتو كاملة لمدة 30 يومًا تتضمن قوائم وجبات يومية مفصلة، قوائم تسوق، حسابات ماكروز تقريبية، ونصائح للالتزام والتغلب على الأعراض الأولية.", preview: "اليوم 1: إفطار بيض وأفوكادو، غداء سمك مشوي...", price: 48, type: "نظام غذائي"},
+            {name: "نظام الصيام المتقطع 16/8 الذكي", teaser: "دليل كامل مع جداول وتتبع", preview: "نافذة الأكل من 12 ظهرًا إلى 8 مساءً مع اقتراحات وجبات...", price: 37, type: "نظام غذائي"},
+            {name: "حمية البحر الأبيض المتوسط الفاخرة", teaser: "خطة أسبوعية متوازنة ولذيذة", preview: "الإثنين: سلطة يونانية مع زيت زيتون وسمك...", price: 41, type: "نظام غذائي"},
+            {name: "نظام عالي البروتين لبناء العضلات", teaser: "وجبات غنية بالبروتين مع حسابات", preview: "وجبة ما بعد التمرين: دجاج + أرز بني + خضار...", price: 43, type: "نظام غذائي"},
+            {name: "نظام DASH لضغط الدم والوزن الصحي", teaser: "خطة منخفضة الصوديوم", preview: "وجبات غنية بالبوتاسيوم ومنخفضة الملح...", price: 35, type: "نظام غذائي"},
+            {name: "نظام النباتي المتوازن للمبتدئين", teaser: "خطة نباتية كاملة العناصر", preview: "مصادر البروتين النباتي مع وصفات سهلة...", price: 32, type: "نظام غذائي"},
+            {name: "نظام الصيام 5:2 المرن", teaser: "يومان صيام خفيف و5 أيام عادية", preview: "أيام الصيام: 500-600 سعرة مع اقتراحات...", price: 30, type: "نظام غذائي"},
+            {name: "خطة التخلص من السكر في 21 يومًا", teaser: "نظام تدريجي لقطع السكر", preview: "الأسبوع 1: تقليل الحلويات تدريجيًا...", price: 34, type: "نظام غذائي"},
+            {name: "نظام الأكل النظيف Clean Eating", teaser: "وجبات طبيعية بدون معالجة", preview: "قوائم تسوق أسبوعية لأطعمة كاملة...", price: 31, type: "نظام غذائي"},
+            {name: "نظام التوازن الهرموني للنساء", teaser: "خطة تدعم التوازن الهرموني", preview: "أطعمة تدعم الهرمونات مع جدول أسبوعي...", price: 46, type: "نظام غذائي"}
+          ];
+
+          // Technology / AI - 12 products
+          const tech = [
+            {name: "دورة إتقان ChatGPT: من المبتدئ إلى المحترف", teaser: "دورة عملية تعلمك كيفية كتابة برومبتات احترافية للحصول على أفضل النتائج من ChatGPT وأدوات الذكاء الاصطناعي الأخرى، مع عشرات الأمثلة الجاهزة للتطبيق الفوري في العمل والحياة اليومية.", preview: "الدرس 1: هيكل البرومبت المثالي (الدور + المهمة + السياق)...", price: 70, type: "دورة"},
+            {name: "كيف تبني عملك الرقمي بالذكاء الاصطناعي", teaser: "دليل عملي لإنشاء منتجات رقمية بـ AI", preview: "خطوات إنشاء كورس كامل باستخدام أدوات AI في أيام...", price: 81, type: "دليل"},
+            {name: "حزمة برومبتات الذكاء الاصطناعي الجاهزة (500+)", teaser: "برومبتات للتسويق والكتابة والتصميم", preview: "برومبت كتابة إيميل تسويقي احترافي...", price: 43, type: "حزمة"},
+            {name: "دورة أتمتة المهام اليومية بالذكاء الاصطناعي", teaser: "وفر ساعات يوميًا باستخدام AI", preview: "كيفية أتمتة التقارير والاجتماعات باستخدام أدوات AI...", price: 65, type: "دورة"},
+            {name: "تطوير الذات بالذكاء الاصطناعي: نظام شخصي", teaser: "ابنِ نظامك الشخصي للنمو باستخدام AI", preview: "كيفية استخدام AI كمدرب شخصي للعادة والإنتاجية...", price: 54, type: "نظام"},
+            {name: "إنشاء محتوى سوشيال ميديا بالذكاء الاصطناعي", teaser: "خطط محتوى شهرية في ساعات", preview: "برومبتات لإنشاء 30 منشورًا متنوعًا...", price: 48, type: "دورة"},
+            {name: "دورة تصميم الصور بالذكاء الاصطناعي (Midjourney + DALL-E)", teaser: "أنشئ صورًا احترافية بدون مصمم", preview: "أساسيات كتابة وصف الصور للحصول على نتائج مذهلة...", price: 59, type: "دورة"},
+            {name: "بناء تطبيقات بسيطة بالذكاء الاصطناعي بدون كود", teaser: "أنشئ أدوات باستخدام AI builders", preview: "خطوات بناء أداة توليد أفكار باستخدام منصات no-code...", price: 76, type: "دورة"},
+            {name: "نظام إدارة المعرفة الشخصي بالذكاء الاصطناعي", teaser: "نظم معلوماتك واجعل AI يساعدك", preview: "كيفية بناء قاعدة معرفة شخصية مع أدوات AI...", price: 46, type: "نظام"},
+            {name: "كتابة الكتب الإلكترونية بالذكاء الاصطناعي", teaser: "من الفكرة إلى الكتاب المنشور", preview: "هيكل الكتاب وكيفية توليد الفصول بـ AI ثم تحريرها...", price: 63, type: "دليل"},
+            {name: "تحليل البيانات البسيط باستخدام الذكاء الاصطناعي", teaser: "افهم بياناتك بدون خبرة تقنية", preview: "رفع ملف Excel وطلب تحليل من AI مع أمثلة...", price: 52, type: "دورة"},
+            {name: "خطة التحول الرقمي الشخصي بالذكاء الاصطناعي", teaser: "خارطة طريق لتعلم واستخدام AI يوميًا", preview: "الأسبوع 1: أساسيات، الأسبوع 2: تطبيقات عملية...", price: 41, type: "خطة"}
+          ];
+
+          let id = 1;
+          const all = [];
+          academic.forEach(p => all.push({...p, id: id++, category: "التعليم الأكاديمي", description: p.teaser + " محتوى كامل قابل للتحميل والتعديل.", files: [{name: p.name + ".txt", type: "TXT", content: "المحتوى الكامل للمنتج: " + p.preview + "\n\n[هنا المحتوى التفصيلي الكامل القابل للتحميل والتعديل]"}]}));
+          health.forEach(p => all.push({...p, id: id++, category: "الصحة والعافية", description: p.teaser + " نظام مستقل جاهز للتطبيق.", files: [{name: p.name + ".txt", type: "TXT", content: "النظام الكامل: " + p.preview + "\n\n[خطط وجبات مفصلة وجداول تتبع]"}]}));
+          tech.forEach(p => all.push({...p, id: id++, category: "البرمجة والتكنولوجيا", description: p.teaser + " محتوى عملي يستحق الشراء.", files: [{name: p.name + ".txt", type: "TXT", content: "المحتوى الكامل: " + p.preview + "\n\n[دروس وبرومبتات وأمثلة عملية]"}]}));
+
+          // Add a few for other categories
+          all.push({id: id++, name: "دورة محادثات إنجليزية يومية متقدمة", teaser: "عبارات عملية للمواقف الحقيقية", preview: "في العمل: How can I help you with that?", category: "اللغات والتعليم اللغوي", type: "دورة", price: 46, description: "دورة عملية", files: [{name: "المحادثات.txt", type: "TXT", content: "المحتوى الكامل"}]});
+          all.push({id: id++, name: "قوالب عروض تقديمية فاخرة للمعلمين", teaser: "20 قالب احترافي", preview: "شريحة عنوان بتدرج ذهبي", category: "الفنون والتصميم", type: "قوالب", price: 35, description: "قوالب جاهزة", files: [{name: "القوالب.zip", type: "ZIP", content: "حزمة القوالب"}]});
+
+          this.products = all;
+          this.save();
+        },
+
+        get filteredProducts() {
+          return this.products.filter(p => {
+            const s = this.search.toLowerCase();
+            return (!s || p.name.toLowerCase().includes(s) || (p.teaser||'').toLowerCase().includes(s)) && (!this.filterCategory || p.category === this.filterCategory);
+          });
+        },
+        get filteredCategories() { return [...new Set(this.filteredProducts.map(p => p.category))]; },
+        get myPurchases() {
+          const ids = this.purchases.map(pu => pu.productId);
+          return this.products.filter(p => ids.includes(p.id));
+        },
+        get currencySymbol() { return {AED:'د.إ', SAR:'ر.س', USD:'$'}[this.selectedCurrency]; },
+        hasPurchased(id) {
+          return this.purchases.some(pu => pu.productId === id);
+        },
+        getConvertedPrice() {
+          if (!this.checkoutProduct) return 0;
+          return Math.round(this.checkoutProduct.price * rates[this.selectedCurrency]);
+        },
+        viewProduct(p) { this.selectedProduct = p; this.currentView = 'detail'; },
+        startCheckout(p) {
+          if (this.hasPurchased(p.id)) return this.viewProduct(p);
+          this.checkoutProduct = p; this.selectedCurrency = 'AED'; this.currentView = 'checkout';
+        },
+        completeDemoPurchase() {
+          this.purchases.push({productId: this.checkoutProduct.id, date: new Date().toLocaleDateString('ar-EG'), price: this.checkoutProduct.price, currency: this.selectedCurrency});
+          this.save();
+          alert('تم تسجيل طلب تجريبي محليًا — لم تحدث أي عملية دفع.');
+          this.viewProduct(this.checkoutProduct);
+          this.checkoutProduct = null;
+        },
+        downloadFile(f) {
+          const blob = new Blob([f.content], {type:'text/plain;charset=utf-8'});
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = f.name; a.click();
+        },
+        save() { localStorage.setItem('eduStore', JSON.stringify({products:this.products, purchases:this.purchases})); }
+      };
+    }
+  </script>
+</body>
+</html>
