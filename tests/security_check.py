@@ -1,6 +1,8 @@
 from pathlib import Path
 
-html = Path(__file__).resolve().parents[1].joinpath("index.html").read_text(encoding="utf-8")
+root = Path(__file__).resolve().parents[1]
+html = root.joinpath("index.html").read_text(encoding="utf-8")
+app = root.joinpath("app.js").read_text(encoding="utf-8")
 
 for forbidden in (
     'type="password"',
@@ -15,5 +17,5 @@ for forbidden in (
 assert "نسخة عرض آمنة" in html
 assert "لا تجمع بيانات بطاقات" in html
 assert "طلب المنتج" in html
-assert "localStorage" in html
+assert "localStorage" in app
 print("security check: PASS")

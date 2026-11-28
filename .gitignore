@@ -1,0 +1,7 @@
+# Full/private product builds must never be published.
+products/
+
+# Local test artifacts.
+__pycache__/
+*.pyc
+.DS_Store
