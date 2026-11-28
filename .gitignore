@@ -1,7 +1,16 @@
 # Full/private product builds must never be published.
 products/
+*.zip
+*.rar
+*.7z
+
+# Runtime database snapshots and exports are local-only.
+database/*.db
+database/db_export.json
 
 # Local test artifacts.
 __pycache__/
 *.pyc
 .DS_Store
+test-results/
+playwright-report/

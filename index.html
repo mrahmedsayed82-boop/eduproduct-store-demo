@@ -11,7 +11,7 @@
 </head>
 <body>
   <a class="skip-link" href="#products">انتقل إلى المنتجات</a>
-  <div class="demo-banner" role="status">
+  <div class="demo-banner" role="status" data-i18n="banner">
     <span class="status-dot" aria-hidden="true"></span>
     <strong>نسخة عرض آمنة:</strong> لا تجمع بيانات بطاقات ولا تنفذ أي دفع حقيقي.
   </div>
@@ -28,6 +28,9 @@
         <a href="#faq">الأسئلة الشائعة</a>
       </nav>
       <div class="nav-actions">
+        <button class="utility-button" type="button" data-testid="library-button" data-action="open-library" data-i18n="library">مكتبتي</button>
+        <button class="utility-button" type="button" data-testid="owner-button" data-action="open-owner" data-i18n="owner">لوحة التاجر</button>
+        <button class="utility-button language-button" type="button" data-testid="language-toggle" aria-label="Switch language">EN</button>
         <button class="cart-button" type="button" data-action="open-cart" aria-controls="cart-drawer" aria-expanded="false">
           السلة <span class="cart-count" data-testid="cart-count" aria-label="عدد عناصر السلة">0</span>
         </button>
@@ -40,6 +43,8 @@
       <a href="#products">المنتجات</a>
       <a href="#how-it-works">كيف يعمل الاختبار؟</a>
       <a href="#faq">الأسئلة الشائعة</a>
+      <button type="button" data-action="open-library">مكتبتي</button>
+      <button type="button" data-action="open-owner">لوحة التاجر</button>
     </nav>
   </header>
 
@@ -52,7 +57,9 @@
         <div class="hero-actions">
           <a class="button primary" href="#products">استكشف المنتجات الثلاثة</a>
           <a class="button secondary" href="#how-it-works">لماذا هذا اختبار آمن؟</a>
+          <button class="button mystery-button" type="button" data-testid="mystery-button" data-action="mystery">صندوق المفاجأة</button>
         </div>
+        <p class="mystery-result" data-testid="mystery-result" hidden></p>
         <ul class="hero-assurances" aria-label="مزايا النسخة التجريبية">
           <li>لا بطاقة</li><li>لا حساب</li><li>لا خصم مالي</li>
         </ul>
@@ -89,9 +96,18 @@
           <span>التصنيف</span>
           <select id="category-filter">
             <option value="all">كل التصنيفات</option>
-            <option value="ذكاء اصطناعي">ذكاء اصطناعي</option>
-            <option value="تخطيط الدروس">تخطيط الدروس</option>
-            <option value="متابعة وتقويم">متابعة وتقويم</option>
+            <option value="ai">ذكاء اصطناعي</option>
+            <option value="planning">تخطيط الدروس</option>
+            <option value="assessment">متابعة وتقويم</option>
+          </select>
+        </label>
+        <label class="filter-field">
+          <span>الترتيب</span>
+          <select id="sort-select">
+            <option value="featured">الترتيب الأساسي</option>
+            <option value="price-asc">السعر: الأقل أولًا</option>
+            <option value="price-desc">السعر: الأعلى أولًا</option>
+            <option value="title">العنوان</option>
           </select>
         </label>
       </div>
@@ -156,6 +172,17 @@
     <button class="icon-button dialog-close" type="button" data-action="close-preview" aria-label="إغلاق المعاينة">×</button>
     <div id="preview-content"></div>
   </dialog>
+
+  <aside class="utility-panel" id="library-panel" data-testid="library-panel" aria-labelledby="library-title" hidden>
+    <div class="drawer-header"><div><p class="eyebrow">محلي في متصفحك</p><h2 id="library-title">مكتبة الطلبات التجريبية</h2></div><button class="icon-button" type="button" data-action="close-panel" aria-label="إغلاق">×</button></div>
+    <p class="panel-note">تعرض المراجع التجريبية فقط، ولا تمنح تنزيل الملفات الكاملة.</p><div id="library-items"></div>
+  </aside>
+  <aside class="utility-panel owner-panel" id="owner-panel" data-testid="owner-panel" aria-labelledby="owner-title" hidden>
+    <div class="drawer-header"><div><p class="eyebrow">قراءة وتصدير فقط</p><h2 id="owner-title">لوحة تاجر محلية</h2></div><button class="icon-button" type="button" data-action="close-panel" aria-label="إغلاق">×</button></div>
+    <p class="panel-note">تقرأ الكتالوج الثابت فقط. SQLite لا يعمل مباشرة على GitHub Pages.</p>
+    <div class="owner-stats"><div><b>3</b><span>منتجات حقيقية</span></div><div><b id="owner-order-count">0</b><span>مراجع محلية</span></div><div><b>0</b><span>عملاء محفوظون</span></div></div>
+    <div class="export-actions"><button class="button secondary" type="button" data-testid="export-json" data-action="export-json">تصدير JSON</button><button class="button secondary" type="button" data-testid="export-sql" data-action="export-sql">تصدير SQL</button></div>
+  </aside>
 
   <section class="success-screen" data-testid="test-success" id="test-success" aria-labelledby="success-title" hidden>
     <div class="success-card" role="status">
